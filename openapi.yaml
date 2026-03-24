@@ -1,0 +1,63 @@
+openapi: 3.0.1
+info:
+  title: API de Sobreviventes
+  version: 1.0
+
+paths:
+  /sobreviventes:
+    # POST: Criar/Escorar modelo
+    post:
+      summary: Predição de sobrevivência e cadastro
+      responses:
+        '200':
+          description: Sucesso na predição
+      x-amazon-apigateway-integration:
+        uri: "${lambda_arn}"
+        httpMethod: "POST"
+        type: "aws_proxy"
+
+    # GET: Listar todos os avaliados
+    get:
+      summary: Listar passageiros avaliados
+      responses:
+        '200':
+          description: Lista de passageiros
+      x-amazon-apigateway-integration:
+        uri: "${lambda_arn}"
+        httpMethod: "POST"
+        type: "aws_proxy"
+
+  /sobreviventes/{id}:
+    # GET {id}: Buscar por ID
+    get:
+      summary: Obter probabilidade por ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Detalhes do passageiro
+      x-amazon-apigateway-integration:
+        uri: "${lambda_arn}"
+        httpMethod: "POST"
+        type: "aws_proxy"
+
+    # DELETE {id}: Excluir passageiro
+    delete:
+      summary: Excluir passageiro avaliado
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Excluído com sucesso
+      x-amazon-apigateway-integration:
+        uri: "${lambda_arn}"
+        httpMethod: "POST"
+        type: "aws_proxy"

@@ -1,0 +1,26 @@
+# --- Terraform ---
+# Ignora arquivos de estado (contém dados sensíveis e IDs da sua conta)
+*.tfstate
+*.tfstate.backup
+.terraform/
+.terraform.lock.hcl
+terraform.tfvars
+terraform.tfvars.json
+
+# --- Python ---
+# Ignora arquivos compilados e caches
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+venv/
+ENV/
+
+# --- Artefatos de Build ---
+# Ignora o zip que o Terraform gera para não sujar o repositório
+*.zip
+
+# --- Sistema/IDE ---
+.DS_Store
+.vscode/
+.idea/
