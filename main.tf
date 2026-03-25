@@ -18,13 +18,6 @@ provider "aws" {
   region = "us-east-1"
 }
 
-# Busca automaticamente o ARN mais recente da layer scikit-learn para python3.12
-data "klayers_package_latest_version" "sklearn" {
-  name    = "scikit-learn"
-  region  = "us-east-1"
-  python_version  = "3.11"
-}
-
 # 1. Empacota a pasta lambda
 data "archive_file" "lambda_zip" {
   type        = "zip"
@@ -49,13 +42,12 @@ resource "aws_iam_role" "lambda_role" {
 }
 
 # 5. Criação da Função Lambda
+# 5. Criação da Função Lambda
 resource "aws_lambda_function" "lambda" {
   function_name = "api-sobreviventes"
-
-  # python3.12 — alinhado com a layer do Klayers
-  runtime = "python3.11"
-  handler = "lambda_function.lambda_handler"
-
+  runtime       = "python3.9" # Alterado para 3.9 para bater com a Layer
+  handler       = "lambda_function.lambda_handler"
+  
   memory_size = 512
   timeout     = 30
 
@@ -63,11 +55,11 @@ resource "aws_lambda_function" "lambda" {
   source_code_hash = data.archive_file.lambda_zip.output_base64sha256
   role             = aws_iam_role.lambda_role.arn
 
-  # ARN buscado dinamicamente pelo provider klayer — nunca fica desatualizado
-  layers = [data.klayers_package_latest_version.sklearn.arn]
+  # MUDANÇA: Usando a ARN fixa oficial da AWS para Scikit-learn
+  layers = ["arn:aws:lambda:us-east-1:336392948345:layer:AWSSDKPandas-Python39:20"]
 
   depends_on = [aws_iam_role.lambda_role]
-}
+} 
 
 # 6. Banco de dados DynamoDB
 resource "aws_dynamodb_table" "sobreviventes_db" {
@@ -168,8 +160,4 @@ output "api_url_com_id" {
   description = "Formato para testar o GET por ID e DELETE"
 }
 
-# Útil para confirmar qual ARN de layer foi usado no deploy
-output "sklearn_layer_arn" {
-  value       = data.klayers_package_latest_version.sklearn.arn
-  description = "ARN da layer scikit-learn usada"
-}
+
